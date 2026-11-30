@@ -8,7 +8,6 @@ from statistics import mean, median, pstdev
 TEVEKENYSEGEK = ["Tanulás", "Telefonozás", "Közlekedés", "Munka", "Szabadidő", "Alvás"]
 ADATFAJL = "napok.json"
 
-
 def nap_ellenorzese(datum, szovegek, napok):
     try:
         datum = date.fromisoformat(datum).isoformat()
@@ -26,33 +25,24 @@ def nap_ellenorzese(datum, szovegek, napok):
 
     for szoveg in szovegek:
         szoveg = str(szoveg).strip().replace(",", ".")
-
         try:
             ertek = float(szoveg)
         except ValueError:
             raise ValueError("Minden mezőbe számot kell írni.")
-
         if ertek < 0 or ertek > 100:
             raise ValueError("Minden érték 0 és 100 közé essen.")
-
         ertekek.append(ertek)
-
     osszeg = sum(ertekek)
 
     if osszeg > 100:
         raise ValueError("Az értékek összege nem lehet több 100 százaléknál.")
-
     egyeb = 100 - osszeg
 
     nap = {"datum": datum}
-
     for nev, ertek in zip(TEVEKENYSEGEK, ertekek):
         nap[nev] = ertek
-
     nap["Egyéb"] = egyeb
-
     return nap
-
 
 def adatok_betoltese(fajl):
     try:
@@ -60,34 +50,27 @@ def adatok_betoltese(fajl):
             tartalom = f.read()
     except FileNotFoundError:
         return []
-
     if tartalom.strip() == "":
         return []
-
     try:
         napok = json.loads(tartalom)
     except json.JSONDecodeError:
         raise ValueError("A napok.json fájl hibás JSON-t tartalmaz.")
-
     if not isinstance(napok, list):
         raise ValueError("A napok.json fájl tartalma nem lista.")
 
     uj_napok = []
-
     for nap in napok:
         uj_napok.append(nap_ellenorzese(
             nap["datum"],
             [nap[nev] for nev in TEVEKENYSEGEK],
             uj_napok
         ))
-
     return uj_napok
-
 
 def adatok_mentese(napok, fajl):
     with open(fajl, "w", encoding="utf-8") as f:
         json.dump(napok, f, ensure_ascii=False, indent=4, allow_nan=False)
-
 
 def napok_listazasa(napok):
     if len(napok) == 0:
@@ -98,19 +81,14 @@ def napok_listazasa(napok):
 
     for nap in rendezett:
         szoveg += f"{nap['datum']}\n"
-
         for nev in TEVEKENYSEGEK + ["Egyéb"]:
             szoveg += f"  {nev}: {nap[nev]}%\n"
-
         szoveg += "\n"
-
     return szoveg
-
 
 def statisztika_keszitese(napok):
     if len(napok) == 0:
         return "Még nincs elég adat a statisztikához."
-
     szoveg = f"Rögzített napok száma: {len(napok)}\n\n"
     szoveg += "Tevékenység | Átlag | Medián | Szórás\n"
     szoveg += "-" * 45 + "\n"
@@ -120,11 +98,11 @@ def statisztika_keszitese(napok):
         atlag = mean(ertekek)
         median_ertek = median(ertekek)
         szoras = pstdev(ertekek)
-
         szoveg += f"{nev}: {atlag:.2f}% | {median_ertek:.2f}% | {szoras:.2f} sz.p.\n"
 
     legnagyobb = max(napok, key=lambda nap: nap["Tanulás"])
     legnagyobb_ertek = legnagyobb["Tanulás"]
+
     datumok = []
 
     for nap in napok:
@@ -136,12 +114,11 @@ def statisztika_keszitese(napok):
 
     return szoveg
 
-
 class Idonyilvantarto:
     def __init__(self, ablak):
         self.ablak = ablak
         self.ablak.title("Személyes időnyilvántartó")
-        self.ablak.geometry("620x640")
+        self.ablak.geometry("480x640")
 
         self.mezok = {}
         self.napok = []
