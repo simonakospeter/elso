@@ -6,7 +6,7 @@ from datetime import date
 from statistics import mean, median, pstdev
 
 TEVEKENYSEGEK = ["Tanulás", "Telefonozás", "Közlekedés", "Munka", "Szabadidő", "Alvás"]
-ADATFAJL = "Snapok.json"
+ADATFAJL = "napok.json"
 
 
 def nap_ellenorzese(datum, szovegek, napok):
